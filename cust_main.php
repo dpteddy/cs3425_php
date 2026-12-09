@@ -3,5 +3,5 @@
     <p>
         Welcome [INSERT CUSTOMER]!
     </p>
-<!-- Add Buttons for Customer actions (See/add products to their cart,view cart, etc) -->
+<!-- Add Buttons for Customer actions (See/add products to their cart,view cart, Logging out, etc) -->
 </html>

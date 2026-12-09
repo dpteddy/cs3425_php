@@ -4,5 +4,8 @@
         Welcome [INSERT EMPLOYEE]! <br>
         What would you like to do?
     </p>
-<!-- Add Buttons for Employee actions (Add new product, update product, etc) -->
+    <form>
+        <input type="submit" name= "logout" value= "Log out">
+    </form>
+<!-- Add Buttons for Employee actions (Add new product, update product, Logging out, etc) -->
 </html>

@@ -6,6 +6,6 @@
         <label for="password">Password: </label>
         <input type="password" id="password" name="password"> <br>
 
-        <input type= "submit" name="login" value="Login">
+        <input type= "submit" name="login" value="Log in">
     </form>   
 </html>
