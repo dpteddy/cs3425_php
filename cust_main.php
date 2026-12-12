@@ -33,5 +33,35 @@
         New Password:<input type="password" name="new_password"><br>
         Confirm New Password: <input type="password" name="confirm_password"><br>
         <input type="submit" name="change_password" value="Change Password">
+        <br>
+        <br>
+        <input type="submit" name="category_selected" value="Pokemon">
+        <input type="submit" name="category_selected" value="Magic">
+        <input type="submit" name="category_selected" value="Disney Lorcana">
+        <input type="submit" name="category_selected" value="Yu-Gi-Oh!">
     </form>
+
+<!-- FOR TESTING PURPOSES, MAY GO ON ANOTHER PAGE AT SOME POINT -->
+<?php
+    if (isset($_POST["category_selected"])) {
+        $products = getProductList($_POST["category_selected"]);
+        echo "<h2>".$_POST["category_selected"]." Products</h2>";
+        if (!is_null($products)) {
+            foreach ($products as $row) {
+                echo "<h3>".$row[1]."</h3>";
+                echo "ID: ".$row[0];
+                echo "<br>Category: ".$row[4];
+                echo "<br>Price: ".$row[2];
+                echo "<br>Description: ".$row[3];
+                if ($row[7] == 0) {
+                    echo "Out of Stock!";
+                } else {
+?>
+
+<?php
+                }
+            }
+        }
+    }
+?> 
 </html>

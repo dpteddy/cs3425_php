@@ -87,7 +87,7 @@ function changePassword($uname, $old, $new, $confirm) {
     try {
         $dbh = connectDB();
         $hashed = hash('sha256', $new);
-        $statement = $dbh->prepare("update Customer set password = :passwd where username = :uname");
+        $statement = $dbh->prepare("update Customer set password = :passwd where username = :uname;");
         $statement->bindParam(":passwd", $hashed);
         $statement->bindParam(":uname", $uname);
         $statement->execute();
@@ -96,4 +96,26 @@ function changePassword($uname, $old, $new, $confirm) {
         echo "Password was not changed because an error occurred";
     }
 }
+
+function getProductList($category) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("select * from Product where cat_name = :category and suggested_stock >= 0;");
+        $statement->bindParam(":category", $category);
+        $statement->execute();
+        $info_array = [];
+        $row = $statement->fetch();
+        while ($row) {
+            $info_array[] = $row;
+            $row = $statement->fetch();
+        }
+        
+        return $info_array;
+    } catch (PDOException $e) {
+        echo "Error fetching product list:";
+        echo $e->getMessage();
+        return null;
+    }
+}
+
 ?>
