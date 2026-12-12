@@ -43,8 +43,8 @@ function authenticate($uname, $passwd) {
         $result = $statement->execute();
         $row = $statement->fetch();
 
-        // if customer found, return info and flag that this is a customer
-        if ($result) {
+        // if customer found, return flag that this is a customer
+        if ($row) {
             $dbh = null;
             return 2;
         }
@@ -57,19 +57,43 @@ function authenticate($uname, $passwd) {
         $result = $statement->execute();
         $row = $statement->fetch();
 
-        // if employee found, return info and flag that this is an employee
-        if ($result) {
+        // if employee found, return flag that this is an employee
+        if ($row) {
             $dbh = null;
             return 1;
         }
 
         //if we make it here, login information is invalid
-        return [-1];
+        return -1;
 
     } catch (PDOException $e) {
         echo "An error occurred. Info: ";
         echo $e->getMessage();
-        return [-1];
+        return -1;
+    }
+}
+
+function changePassword($uname, $old, $new, $confirm) {
+    if (authenticate($uname, $old) != 2) {
+        echo "old password invalid";
+        return;
+    }
+    if ($new != $confirm) {
+        echo "confirmation does not match!";
+        return;
+    }
+
+    //if we make it here, password can be changed
+    try {
+        $dbh = connectDB();
+        $hashed = hash('sha256', $new);
+        $statement = $dbh->prepare("update Customer set password = :passwd where username = :uname");
+        $statement->bindParam(":passwd", $hashed);
+        $statement->bindParam(":uname", $uname);
+        $statement->execute();
+        echo "Password changed successfully";
+    } catch (PDOException $e) {
+        echo "Password was not changed because an error occurred";
     }
 }
 ?>

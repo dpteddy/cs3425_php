@@ -1,10 +1,9 @@
 <?php
-// db.php NEEDS TO BE MADE BEFORE THIS CODE WORKS AND NEEDS PROPER CUST AND EMP CHECKS
-
     require "db.php";
     session_start();
     if (isset($_POST["login"])) {
         $auth_result = authenticate($_POST["username"], $_POST["password"]);
+        $auth_result;
         if ($auth_result == 1) {            
             $_SESSION["username"]=$_POST["username"];
             header("LOCATION:emp_main.php");
