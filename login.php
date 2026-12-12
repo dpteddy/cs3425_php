@@ -1,14 +1,15 @@
 <?php
 // db.php NEEDS TO BE MADE BEFORE THIS CODE WORKS AND NEEDS PROPER CUST AND EMP CHECKS
-/*
+
     require "db.php";
     session_start();
     if (isset($_POST["login"])) {
-        if (authenticate($_POST["username"], $_POST["password"]) ==1) {            
+        $auth_result = authenticate($_POST["username"], $_POST["password"]);
+        if ($auth_result == 1) {            
             $_SESSION["username"]=$_POST["username"];
             header("LOCATION:emp_main.php");
             return;
-        } else if (authenticate($_POST["username"], $_POST["password"]) ==2) {
+        } else if ($auth_result == 2) {
             $_SESSION["username"]=$_POST["username"];
             header("LOCATION:cust_main.php");
             return;
@@ -16,7 +17,7 @@
             echo '<p style="color:red">incorrect username and password</p>';
         }
     }
-*/     
+     
 ?>
 <html>
     <form method="post" action="login.php">

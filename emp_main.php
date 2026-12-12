@@ -1,6 +1,6 @@
 <?php
 // db.php NEEDS TO BE MADE BEFORE THIS CODE WORKS AND NEEDS PROPER EMP CHECK
-/*
+
     session_start();
     if(!isset($_SESSION["username"])){
         header("LOCATION:login.php");
@@ -17,7 +17,6 @@
     if(isset($_POST["logout"])) {
         session_destroy();
     }
-*/
 ?>
 <html>
 <!-- Add Buttons for Employee actions (Add new product, update product, Logging out, etc) -->
