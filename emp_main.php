@@ -1,6 +1,5 @@
 <?php
-// db.php NEEDS TO BE MADE BEFORE THIS CODE WORKS AND NEEDS PROPER EMP CHECK
-
+    require "db.php";
     session_start();
     if(!isset($_SESSION["username"])){
         header("LOCATION:login.php");
@@ -22,9 +21,74 @@
 <head>
     <link rel="stylesheet" href="style.css">
 </head>
-<!-- Add Buttons for Employee actions (Add new product, update product, Logging out, etc) -->
-     <form method="post" action="emp_main.php">
-        <input type="submit" name= "logout" value= "Log out">
-        <input type="submit" name= "add_product" value= "Add Product">
+<body>
+    <form method="post" action="emp_main.php">
+        <input type="submit" name="category_selected" value="Pokemon">
+        <input type="submit" name="category_selected" value="Magic">
+        <input type="submit" name="category_selected" value="Disney Lorcana">
+        <input type="submit" name="category_selected" value="Yu-Gi-Oh!">
     </form>
+<?php
+    if (isset($_POST["category_selected"])) {
+        $products = getProductList($_POST["category_selected"]);
+        echo "<h2>".$_POST["category_selected"]." Products</h2>";
+        if (!is_null($products)) {
+            foreach ($products as $row) {
+                echo "<h3>".$row[1]."</h3>";
+                echo "ID: ".$row[0];
+                echo "<br>Category: ".$row[4];
+                echo "<br>Price: ".$row[2];
+                echo "<br>Description: ".$row[3];
+                echo "<br>Stock: ".$row[7];
+                if ($row[7] == 0) {
+                    echo "Out of Stock!";
+                } else {
+?>
+        <form method="post" action="emp_main.php">
+            <input type="hidden" name="product_id" value=<?php echo $row[0]; ?>>
+            <input type="submit" name="change_product" value="Change Product Price and Stock">
+            <input type="submit" name="view_history" value="View Product History">
+            <input type="hidden" name="category_selected" value=<?php echo $_POST["category_selected"];?>>
+        </form>
+<?php
+                }
+
+                if (isset($_POST["product_id"]) && isset($_POST["change_product"])) {
+                    if ($_POST["product_id"] == $row[0]) {
+                        ?>
+                        <!-- Following is assuming we are to make it one fucntion (stock and price) need TBD -->
+                        <form method="post" action="emp_main.php">
+                            <input type="hidden" name="product_id" value=<?php echo $row[0]; ?>>
+                            <input type="hidden" name="category_selected" value=<?php echo $_POST["category_selected"];?>>
+                            <br>New Price: <input type="text" name="new_price"><br>
+                            New Stock: <input type="text" name="new_stock"><br>
+                            <input type="submit" name="update_product" value="Update Product">
+                        </form>
+                        <?php
+                        
+                        echo "<h3>Updated Product Price and Stock</h3>";
+                    }
+                } else if (isset($_POST["product_id"]) && isset($_POST["view_history"])) {
+                    if ($_POST["product_id"] == $row[0]) {
+                        $history = getProductHistory($_POST["product_id"]);
+                        echo "<h3>Product History</h3>";
+                        if (!is_null($history)) {
+                            foreach ($history as $hist_row) {
+                                echo "<br>Price: ".$hist_row[0];
+                                echo "<br>Stock: ".$hist_row[1];
+                                echo "<br>Date: ".$hist_row[2];
+                                echo "<br>Employee ID: ".$hist_row[3];
+                                echo "<br><br>";
+                            }
+                        } else {
+                            echo "No history available for this product.";
+                        }
+                    }
+                }
+                
+            }
+        }
+    }
+?>
+</body>
 </html>
