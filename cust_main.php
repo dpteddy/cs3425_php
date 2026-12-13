@@ -13,8 +13,39 @@
         </form>
 <?php    
     }
-    if(isset($_POST["logout"])) {
+    if (isset($_POST["logout"])) {
         session_destroy();
+    }
+    
+    if (isset($_POST["view_cart"])) {
+        if (isset($_POST["action"])) {
+
+            if ($_POST["action"] == "Remove from Cart") {
+                removeFromCart($_SESSION["username"], $_POST["product_id"]);
+            } else if ($_POST["action"] == "Update Quantity") {
+                updateQuantity($_SESSION["username"], $_POST["product_id"], $_POST["new_quantity"]);
+            }
+        }
+        $cart = getCart($_SESSION["username"]);
+        foreach($cart as $row) {
+            echo "<h3>".$row[1]."</h3>";
+            echo "ID: ".$row[0];
+            echo "<br>Price: ".$row[2];
+            echo "<br>Quantity: ".$row[3];
+            $cart_total = $row[4];
+
+?>
+    <form method="post" action="cust_main.php">
+        <input type="submit" name="action" value="Remove from Cart">
+        <br>Update Quantity: <input type="number" name="new_quantity" min="0" value=<?php echo $row[3]?>>
+        <input type="submit" name="action" value="Update Quantity">
+        <input type="hidden" name="product_id" value=<?php echo $row[0];?>>
+        <input type="hidden" name="view_cart">
+    </form>
+<?php
+        }
+
+        echo "<h2>Total: ".$cart_total."</h2>";
     }
 ?>
 <html>
@@ -45,7 +76,7 @@
         <input type="submit" name="category_selected" value="Yu-Gi-Oh!">
     </form>
 
-<!-- FOR TESTING PURPOSES, MAY GO ON ANOTHER PAGE AT SOME POINT -->
+
 <?php
     if (isset($_POST["category_selected"])) {
         $products = getProductList($_POST["category_selected"]);
@@ -57,13 +88,26 @@
                 echo "<br>Category: ".$row[4];
                 echo "<br>Price: ".$row[2];
                 echo "<br>Description: ".$row[3];
+                echo "<br>Stock: ".$row[7];
                 if ($row[7] == 0) {
                     echo "Out of Stock!";
                 } else {
 ?>
-
+        <form method="post" action="cust_main.php">
+            <input type="hidden" name="product_id" value=<?php echo $row[0]; ?>>
+            <input type="submit" name="add_to_cart" value="Add to Cart">
+            <input type="hidden" name="category_selected" value=<?php echo $_POST["category_selected"];?>>
+        </form>
 <?php
                 }
+
+                if (isset($_POST["product_id"])) {
+                    if ($_POST["product_id"] == $row[0]) {
+                        addToCart($_SESSION["username"], $_POST["product_id"]);
+                        echo "Added to cart";
+                    }
+                }
+                
             }
         }
     }

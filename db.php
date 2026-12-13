@@ -92,6 +92,7 @@ function changePassword($uname, $old, $new, $confirm) {
         $statement->bindParam(":uname", $uname);
         $statement->execute();
         echo "Password changed successfully";
+        $dbh = null;
     } catch (PDOException $e) {
         echo "Password was not changed because an error occurred";
     }
@@ -109,7 +110,7 @@ function getProductList($category) {
             $info_array[] = $row;
             $row = $statement->fetch();
         }
-        
+        $dbh = null;
         return $info_array;
     } catch (PDOException $e) {
         echo "Error fetching product list:";
@@ -118,4 +119,157 @@ function getProductList($category) {
     }
 }
 
+function addToCart($uname, $product_id) {
+    try {
+        $dbh = connectDB();
+
+        $dbh->beginTransaction();
+        //make sure that the customer has a cart
+        $statement = $dbh->prepare("select order_id from Orders,Customer where cus_id = cust_id and username = :uname and status = \"In-Cart\";");
+        $statement->bindParam(":uname", $uname);
+        $statement->execute();
+        $row = $statement->fetch();
+
+        if (!$row) {
+            $make_cart = $dbh->prepare("insert into Orders values (null, 0, :cust, null, 0.00);");
+            $make_cart->bindParam(":cust", $cust_id);
+            $statement = $dbh->prepare("select order_id from Orders where cus_id = :cust and status = \"In-Cart\";");
+            $statement->bindParam(":cust", $cust_id);
+            $result = $statement->execute();
+            $row = $statement->fetch();
+        }
+        $order = $row[0];
+
+        // check if product is in cart
+        $statement = $dbh->prepare("select * from Contain where product_id = :product and order_id = :cart;");
+        $statement->bindParam(":product", $product_id);
+        $statement->bindParam(":cart", $order);
+        $statement->execute();
+
+        // if it is not in the cart, add it with quantity 1, and if it is in the cart, add 1 to the existing quantity
+        if (!$statement->fetch()) {
+            $statement = $dbh->prepare("insert into Contain values(:cart, :product, 1, 0)");
+            $statement->bindParam(":product", $product_id);
+            $statement->bindParam(":cart", $order);
+            $statement->execute();
+        } else {
+            $statement = $dbh->prepare("update Contain set quantity = quantity + 1 where product_id = :product and order_id = :cart;");
+            $statement->bindParam(":product", $product_id);
+            $statement->bindParam(":cart", $order);
+            $statement->execute();
+        }
+
+        $dbh->commit();
+        //update the cart's total
+        updateCartTotals();
+
+    } catch (PDOException $e) {
+        echo "Error adding to cart:<br>".$e->getMessage();
+        $dbh->rollBack();
+    }
+}
+
+
+//updates the total of every cart to make suer that the customer knows what they are paying before they check out
+function updateCartTotals() {
+    try {
+        $dbh = connectDB();
+        $dbh->beginTransaction();
+        $statement = $dbh->prepare("select order_id, quantity, price from Orders natural join Contain natural join Product where status = \"In-Cart\";");
+        $statement->execute();
+        $row = $statement->fetch();
+
+        // reset costs to prevent "stacking" costs
+        $reset = $dbh->prepare("update Orders set total_cost = 0 where status = \"In-Cart\"");
+        $reset->execute();
+
+        // for each type of product in each cart, add the quantity times the price to the cart total
+        while ($row) {
+            $cart_id = $row[0];
+            $quantity = $row[1];
+            $price = $row[2];
+
+            $update = $dbh->prepare("update Orders set total_cost = total_cost + (:quant * :price) where order_id = :cart");
+            $update->bindParam(":quant", $quantity);
+            $update->bindParam(":price", $price);
+            $update->bindParam(":cart", $cart_id);
+
+            $update->execute();
+
+            $row = $statement->fetch();
+        }
+
+        //make it here with no errors, we are good to go
+        $dbh->commit();
+
+    } catch (PDOException $e) {
+        echo "Error updating cart";
+        $dbh->rollBack();
+    }
+
+}
+
+function getCart($uname) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("select product_id, name, price, quantity, total_cost from Product natural join Contain natural join (select * from Orders, Customer where cus_id = cust_id) oc where status = \"In-Cart\" and username = :uname;");
+        $statement->bindParam(":uname", $uname);
+        $statement->execute();
+        $cart_array = [];
+        $row = $statement->fetch();
+        while ($row) {
+            $cart_array[] = $row;
+            $row = $statement->fetch();
+        }
+
+        return $cart_array;
+
+    } catch (PDOException $e) { 
+        echo "Error occurred when fetching cart";
+    }
+}
+
+function removeFromCart($uname, $product_id) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("select order_id from Orders, Customer where cus_id = cust_id and username = :uname and status = \"In-Cart\";");
+        $statement->bindParam(":uname", $uname);
+        $statement->execute();
+        $cart_id = $statement->fetch()[0];
+
+        $statement = $dbh->prepare("delete from Contain where product_id = :product and order_id = :cart;");
+        $statement->bindParam(":product", $product_id);
+        $statement->bindParam(":cart", $cart_id);
+        $statement->execute();
+        updateCartTotals();
+
+    } catch (PDOException $e) {
+        echo "Error occured when removing from cart";
+        echo $e->getMessage();
+    }
+}
+
+function updateQuantity($uname, $product_id, $new_quant) {
+    if ($new_quant == 0) {
+        removeFromCart($uname, $product_id);
+        return;
+    }
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("select order_id from Orders, Customer where cus_id = cust_id and username = :uname and status = \"In-Cart\";");
+        $statement->bindParam(":uname", $uname);
+        $statement->execute();
+        $cart_id = $statement->fetch()[0];
+
+        $statement = $dbh->prepare("update Contain set quantity = :new_quant where product_id = :product and order_id = :cart;");
+        $statement->bindParam(":new_quant", $new_quant);
+        $statement->bindParam(":product", $product_id);
+        $statement->bindParam(":cart", $cart_id);
+        $statement->execute();
+        updateCartTotals();
+
+    } catch (PDOException $e) {
+        echo "Error when attempting to update quantity";
+    }
+}
 ?>
