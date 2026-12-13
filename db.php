@@ -272,4 +272,42 @@ function updateQuantity($uname, $product_id, $new_quant) {
         echo "Error when attempting to update quantity";
     }
 }
+
+function changePrice($product_id, $new_price, $emp_id) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("update Product set price = :new_price where product_id = :product;");
+        $statement->bindParam(":new_price", $new_price);
+        $statement->bindParam(":product", $product_id);
+        $statement->execute();
+
+        //add to product history
+        $history = $dbh->prepare("insert into Product_History values (:product, :price, null, :emp);");
+        $history->bindParam(":product", $product_id);
+        $history->bindParam(":price", $new_price);
+        $history->bindParam(":emp", $emp_id);
+        $history->execute();
+
+    } catch (PDOException $e) {
+        echo "Error changing price";
+    }
+}
+
+function getProductHistory($product_id) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("select price, stock, date, emp_id from Product_History where product_id = :product order by date desc;");
+        $statement->bindParam(":product", $product_id);
+        $statement->execute();
+        $history_array = [];
+        $row = $statement->fetch();
+        while ($row) {
+            $history_array[] = $row;
+            $row = $statement->fetch();
+        }
+        return $history_array;
+    } catch (PDOException $e) {
+        echo "Error fetching product history";
+    }
+}
 ?>

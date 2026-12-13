@@ -46,14 +46,15 @@
 ?>
         <form method="post" action="emp_main.php">
             <input type="hidden" name="product_id" value=<?php echo $row[0]; ?>>
-            <input type="submit" name="change_product" value="Change Product Price and Stock">
+            <input type="submit" name="change_price" value="Change Product Price">
+            <input type="submit" name="change_stock" value="Change Product Stock">
             <input type="submit" name="view_history" value="View Product History">
             <input type="hidden" name="category_selected" value=<?php echo $_POST["category_selected"];?>>
         </form>
 <?php
                 }
 
-                if (isset($_POST["product_id"]) && isset($_POST["change_product"])) {
+                if (isset($_POST["product_id"]) && isset($_POST["change_price"])) {
                     if ($_POST["product_id"] == $row[0]) {
                         ?>
                         <!-- Following is assuming we are to make it one fucntion (stock and price) need TBD -->
@@ -61,12 +62,26 @@
                             <input type="hidden" name="product_id" value=<?php echo $row[0]; ?>>
                             <input type="hidden" name="category_selected" value=<?php echo $_POST["category_selected"];?>>
                             <br>New Price: <input type="text" name="new_price"><br>
-                            New Stock: <input type="text" name="new_stock"><br>
-                            <input type="submit" name="update_product" value="Update Product">
+                            <input type="submit" name="update_product" value="Update Price">
                         </form>
                         <?php
-                        
-                        echo "<h3>Updated Product Price and Stock</h3>";
+                        // Add logic to handle the price update in the backend
+                       //updateProductPrice($_POST["product_id"], $_POST["new_price"]);
+                        echo "<h3>Updated Product Price</h3>";
+                    }
+                } else if (isset($_POST["product_id"]) && isset($_POST["change_stock"])) {
+                    if ($_POST["product_id"] == $row[0]) {
+                        ?>
+                        <form method="post" action="emp_main.php">
+                            <input type="hidden" name="product_id" value=<?php echo $row[0]; ?>>
+                            <input type="hidden" name="category_selected" value=<?php echo $_POST["category_selected"];?>>
+                            <br>New Stock: <input type="text" name="new_stock"><br>
+                            <input type="submit" name="update_product" value="Update Stock">
+                        </form>
+                        <?php
+                        // Add logic to handle the stock update in the backend
+                        //updateProductStock($_POST["product_id"], $_POST["new_stock"]);
+                        echo "<h3>Updated Product Stock</h3>";
                     }
                 } else if (isset($_POST["product_id"]) && isset($_POST["view_history"])) {
                     if ($_POST["product_id"] == $row[0]) {
