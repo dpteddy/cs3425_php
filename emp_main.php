@@ -19,6 +19,9 @@
     }
 ?>
 <html>
+<head>
+    <link rel="stylesheet" href="style.css">
+</head>
 <!-- Add Buttons for Employee actions (Add new product, update product, Logging out, etc) -->
      <form method="post" action="emp_main.php">
         <input type="submit" name= "logout" value= "Log out">

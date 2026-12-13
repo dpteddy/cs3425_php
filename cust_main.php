@@ -18,6 +18,10 @@
     }
 ?>
 <html>
+<head>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
 <!-- Add Buttons for Customer actions (See/add products to their cart,view cart, Logging out, etc) -->
     <form method="post" action="cust_main.php">
         <input type="submit" name="view_cart" value="View Cart">
@@ -63,5 +67,6 @@
             }
         }
     }
-?> 
+?>
+</body>
 </html>

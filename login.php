@@ -19,6 +19,10 @@
      
 ?>
 <html>
+<head>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
     <form method="post" action="login.php">
         <label for="username">Username:</label>
         <input type="text" id="username" name="username"> <br>
@@ -27,5 +31,6 @@
         <input type="password" id="password" name="password"> <br>
 
         <input type= "submit" name="login" value="Log in">
-    </form>   
+    </form>
+</body>
 </html>
