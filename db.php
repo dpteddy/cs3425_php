@@ -272,7 +272,7 @@ function updateQuantity($uname, $product_id, $new_quant) {
         echo "Error when attempting to update quantity";
     }
 }
-
+/* Below functions are in progress
 function changePrice($product_id, $new_price, $emp_id) {
     try {
         $dbh = connectDB();
@@ -282,7 +282,7 @@ function changePrice($product_id, $new_price, $emp_id) {
         $statement->execute();
 
         //add to product history
-        $history = $dbh->prepare("insert into Product_History values (:product, :price, null, :emp);");
+        $history = $dbh->prepare("insert into ProductLog values (:product, :price, null, :emp);");
         $history->bindParam(":product", $product_id);
         $history->bindParam(":price", $new_price);
         $history->bindParam(":emp", $emp_id);
@@ -296,7 +296,7 @@ function changePrice($product_id, $new_price, $emp_id) {
 function getProductHistory($product_id) {
     try {
         $dbh = connectDB();
-        $statement = $dbh->prepare("select price, stock, date, emp_id from Product_History where product_id = :product order by date desc;");
+        $statement = $dbh->prepare("select price, stock, date, emp_id from ProductLog where product_id = :product order by date desc;");
         $statement->bindParam(":product", $product_id);
         $statement->execute();
         $history_array = [];
@@ -310,4 +310,5 @@ function getProductHistory($product_id) {
         echo "Error fetching product history";
     }
 }
+*/
 ?>
