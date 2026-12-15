@@ -127,12 +127,19 @@ function addToCart($uname, $product_id) {
         //make sure that the customer has a cart
         $statement = $dbh->prepare("select order_id from Orders,Customer where cus_id = cust_id and username = :uname and status = \"In-Cart\";");
         $statement->bindParam(":uname", $uname);
-        $statement->execute();
+        $result = $statement->execute();
         $row = $statement->fetch();
 
-        if (!$row) {
-            $make_cart = $dbh->prepare("insert into Orders values (null, 0, :cust, null, 0.00);");
+        $statement = $dbh->prepare("select cust_id from Customer where username = :uname;");
+        $statement->bindParam(":uname", $uname);
+        $statement->execute();
+        $cust_id = $statement->fetch()[0];
+
+        if ($row == false) {
+
+            $make_cart = $dbh->prepare("insert into Orders values (null, \"In-Cart\", :cust, null, 0.00);");
             $make_cart->bindParam(":cust", $cust_id);
+            $make_cart->execute();
             $statement = $dbh->prepare("select order_id from Orders where cus_id = :cust and status = \"In-Cart\";");
             $statement->bindParam(":cust", $cust_id);
             $result = $statement->execute();
@@ -160,6 +167,7 @@ function addToCart($uname, $product_id) {
         }
 
         $dbh->commit();
+        $dbh=null;
         //update the cart's total
         updateCartTotals();
 
@@ -201,6 +209,7 @@ function updateCartTotals() {
 
         //make it here with no errors, we are good to go
         $dbh->commit();
+        $dbh=null;
 
     } catch (PDOException $e) {
         echo "Error updating cart";
@@ -221,9 +230,8 @@ function getCart($uname) {
             $cart_array[] = $row;
             $row = $statement->fetch();
         }
-
+        $dbh=null;
         return $cart_array;
-
     } catch (PDOException $e) { 
         echo "Error occurred when fetching cart";
     }
@@ -241,6 +249,7 @@ function removeFromCart($uname, $product_id) {
         $statement->bindParam(":product", $product_id);
         $statement->bindParam(":cart", $cart_id);
         $statement->execute();
+        $dbh=null;
         updateCartTotals();
 
     } catch (PDOException $e) {
@@ -266,12 +275,65 @@ function updateQuantity($uname, $product_id, $new_quant) {
         $statement->bindParam(":product", $product_id);
         $statement->bindParam(":cart", $cart_id);
         $statement->execute();
+        $dbh=null;
         updateCartTotals();
 
     } catch (PDOException $e) {
         echo "Error when attempting to update quantity";
     }
 }
+
+// basically a toString for a product when given an id
+function getProduct($product_id) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("select name from Product where product_id = :p_id;");
+        $statement->bindParam(":p_id", $product_id);
+        $statement->execute();
+        $row = $statement->fetch();
+        if ($row != false) {
+            return $row[0]." with ID: ".$product_id;
+        } else {
+            throw new PDOException("could not find product");
+        }
+        $dbh=null;
+    } catch (PDOException $e) {
+        echo "Error when finding product".$e->getMessage();
+    }
+}
+
+function checkout($uname) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("set @oos = -1;");
+        $statement->execute();
+
+
+        $statement = $dbh->prepare("select cust_id from Customer where username = :uname;");
+        $statement->bindParam(":uname", $uname);
+        $statement->execute();
+        $cust_id = $statement->fetch()[0];
+
+        //checkout already uses a transaction
+        $statement = $dbh->prepare("call checkout(:cust, @ord_id, @oos);");
+        $statement->bindParam(":cust", $cust_id);
+        $statement->execute();
+
+        $statement = $dbh->prepare("select @ord_id, @oos;");
+        $statement->execute();
+        $row = $statement->fetch(PDO::FETCH_NUM);
+        $result = [];
+        foreach($row as $item) {
+            $result[] = $item;
+        }
+        return $result;
+
+    } catch (PDOException $e) {
+        echo "error when checking out";
+        return[0, 999999];
+    }
+}
+
 /* Below functions are in progress
 function changePrice($product_id, $new_price, $emp_id) {
     try {

@@ -17,16 +17,27 @@
         session_destroy();
     }
     
+    if (isset($_POST["checkout"])) {
+        $result = checkout($_SESSION["username"]);
+        if ($result[1] < 0) {
+            echo "Checkout successful. Order number: ".$result[0];
+        } else {
+            echo "Insufficient current stock for this product: ".getProduct($result[1]."<br>Please change the quantity in the cart or remove from cart.");
+        }
+    }
     if (isset($_POST["view_cart"])) {
+        // update quantity or remove from cart
         if (isset($_POST["action"])) {
-
             if ($_POST["action"] == "Remove from Cart") {
                 removeFromCart($_SESSION["username"], $_POST["product_id"]);
             } else if ($_POST["action"] == "Update Quantity") {
                 updateQuantity($_SESSION["username"], $_POST["product_id"], $_POST["new_quantity"]);
             }
         }
+
+        // display cart contents
         $cart = getCart($_SESSION["username"]);
+        $cart_total = 0.00;
         foreach($cart as $row) {
             echo "<h3>".$row[1]."</h3>";
             echo "ID: ".$row[0];
@@ -35,6 +46,7 @@
             $cart_total = $row[4];
 
 ?>
+<!--form for removing/changing quantity -->
     <form method="post" action="cust_main.php">
         <input type="submit" name="action" value="Remove from Cart">
         <br>Update Quantity: <input type="number" name="new_quantity" min="0" value=<?php echo $row[3]?>>
@@ -46,6 +58,17 @@
         }
 
         echo "<h2>Total: ".$cart_total."</h2>";
+
+        // only give option for checkout if there are items in the cart
+        if ($cart_total > 0) {
+
+?>
+<!--Checkout-->
+    <form method="post" action="cust_main.php">
+    <input type="submit" name="checkout" value="Check Out">
+    </form>
+<?php
+        }
     }
 ?>
 <html>
@@ -55,7 +78,6 @@
 <body>
     <form method="post" action="cust_main.php">
         <input type="submit" name="view_cart" value="View Cart">
-        <input type="submit" name="add_to_cart" value="Add to Cart">
         <br>
 <?php
     if (isset($_POST["change_password"])) {
@@ -93,9 +115,9 @@
                 } else {
 ?>
         <form method="post" action="cust_main.php">
-            <input type="hidden" name="product_id" value=<?php echo $row[0]; ?>>
+            <input type="hidden" name="product_id" value="<?php echo htmlspecialchars($row[0]); ?>">
             <input type="submit" name="add_to_cart" value="Add to Cart">
-            <input type="hidden" name="category_selected" value=<?php echo $_POST["category_selected"];?>>
+            <input type="hidden" name="category_selected" value="<?php echo htmlspecialchars($_POST["category_selected"]);?>">
         </form>
 <?php
                 }
