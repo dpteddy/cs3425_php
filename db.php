@@ -493,4 +493,33 @@ function containsID($array2d, $id) {
     }
     return $found;
 }
+
+function checkFlag($uname) {
+    try {
+        $dbh = connectDB();
+        $emp_id = getEmpID($uname);
+        $statement = $dbh->prepare("select is_new from Employee where emp_id = :emp;");
+        $statement->bindParam(":emp", $emp_id);
+        $statement->execute();
+        return $statement->fetch()[0];
+    } catch (PDOException $e) {
+        echo "Error:".$e->getMessage();
+    }
+}
+
+function removeFLag($uname, $passwd) {
+    try {
+        $dbh = connectDB();
+        $emp_id = getEmpID($uname);
+        
+        $statement = $dbh->prepare("update Employee set is_new = false, password = :passwd where emp_id = :emp;");
+        $hashed = hash('sha256', $passwd);
+        $statement->bindParam(":passwd", $hashed);
+        $statement->bindParam(":emp", $emp_id);
+        $statement->execute();
+        
+    } catch (PDOException $e) {
+        echo "Error:".$e->getMessage();
+    }
+}
 ?>

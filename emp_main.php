@@ -3,7 +3,8 @@
     session_start();
     if(!isset($_SESSION["username"])){
         header("LOCATION:login.php");
-    }else{
+    } else {
+
         echo '<p align="right"> Welcome '. $_SESSION["username"].'</p>';
 ?>
         <form method="post" action="login.php">
@@ -22,7 +23,30 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <?php
+    if (checkFlag($_SESSION["username"])) {
+        if (!isset($_POST["change_password"]) || ($_POST["new_password"] != $_POST["confirm_password"])) {
+    ?>
+        <form method="post" action="emp_main.php">
+            This is your first login as an employee, so you will need to change your password:<br>
+            New Password: <input type="password" name="new_password"><br>
+            Confirm New Password: <input type="password" name="confirm_password"><br>
+            <input type="submit" name="change_password" value="Change Password">
+        </form>
+    <?php
+            if (isset($_POST["new_password"]) && isset($_POST["confirm_password"])) {
+                if ($_POST["new_password"] != $_POST["confirm_password"]) {
+                    echo "Password did not match confirmation!";
+                }
+            }
+        } else {
+            removeFlag($_SESSION["username"], $_POST["new_password"]);
+            echo "Password changed successfully. Log out and log back in to use employee functions.";
+        }
+    } else {
+    ?>
     <form method="post" action="emp_main.php">
+        Select a Category to see Products and Update Options<br>
         <input type="submit" name="category_selected" value="Pokemon">
         <input type="submit" name="category_selected" value="Magic">
         <input type="submit" name="category_selected" value="Disney Lorcana">
@@ -175,6 +199,7 @@
                 
             }
         }
+    }
     }
 ?>
 </body>
