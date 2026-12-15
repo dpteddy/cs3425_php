@@ -12,9 +12,14 @@
             $_SESSION["username"]=$_POST["username"];
             header("LOCATION:cust_main.php");
             return;
-        }else{
+        } else {
             echo '<p style="color:red">incorrect username and password</p>';
         }
+    }
+
+    if (isset($_POST["register"])) {
+        header("LOCATION:register.php");
+        return;
     }
      
 ?>
@@ -31,6 +36,9 @@
         <input type="password" id="password" name="password"> <br>
 
         <input type= "submit" name="login" value="Log in">
+
+        <br>
+        Don't have an Account? <input type="submit" name="register" value="Register">
     </form>
 </body>
 </html>

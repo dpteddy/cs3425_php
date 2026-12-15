@@ -72,6 +72,9 @@
     }
     if (isset($_POST["view_orders"])) {
         $orders = getOrders($_SESSION["username"]);
+        if (count($orders) == 0) {
+            echo "You haven't ordered anything yet! Browse products below.<br>";
+        }
         foreach($orders as $o) {
             foreach($o as $row) {
                 if (count($row) == 5){

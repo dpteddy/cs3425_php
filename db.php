@@ -11,9 +11,10 @@ function registerUser($uname, $passwd, $fname, $lname, $email, $addr)
 {
     try {
         $dbh = connectDB();
-        $statement = $dbp->prepare("insert into Customer values (:uname, :passwd, :fname, :lname, :email, :addr);");
+        $statement = $dbh->prepare("insert into Customer values (null, :uname, :passwd, :fname, :lname, :email, :addr);");
         $statement->bindParam(":uname", $uname);
-        $statement->bindParam(":passwd", hash('sha256', $passwd));
+        $hashed = hash('sha256', $passwd);
+        $statement->bindParam(":passwd", $hashed);
         $statement->bindParam(":fname", $fname);
         $statement->bindParam(":lname", $lname);
         $statement->bindParam(":email", $email);
@@ -22,12 +23,16 @@ function registerUser($uname, $passwd, $fname, $lname, $email, $addr)
         $statement->execute();
         
         $dbh=null;
+        return 0;
     } catch (PDOException $e) {
-        $info = $e->errorInfo();
-            if ($info[1] == 1062) //Error code for violating unique constraint
-            {
-                echo "<p>Username has already been taken! Please choose a different username.</p>";
-            }
+        $code = $e->getCode();
+        if ($code == 1062) //Error code for violating unique constraint
+        {
+            echo "<p style='color:red'>Username has already been taken! Please choose a different username.</p>";
+        } else {
+            echo "An error occured when trying to register: ". $e->getMessage()."<br>";
+        }
+        return 1;
     }
 }
 
@@ -75,11 +80,11 @@ function authenticate($uname, $passwd) {
 
 function changePassword($uname, $old, $new, $confirm) {
     if (authenticate($uname, $old) != 2) {
-        echo "old password invalid";
+        echo "Old password invalid";
         return;
     }
     if ($new != $confirm) {
-        echo "confirmation does not match!";
+        echo "Confirmation does not match!";
         return;
     }
 
