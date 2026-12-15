@@ -71,7 +71,7 @@
                 echo "<h3>".$row[1]."</h3>";
                 echo "ID: ".$row[0];
                 echo "<br>Category: ".$row[4];
-                echo "<br>Price: ".$row[2];
+                echo "<br>Price: $".$row[2];
                 echo "<br>Description: ".$row[3];
                 echo "<br>Suggested Stock: ".$row[6];
                 echo "<br>Actual Stock: ".$row[7];
@@ -130,8 +130,8 @@
                                 echo "<tr>";
                                 echo "<td>". $history[0] . "</td>";
                                 echo "<td>". $history[1] . "</td>";
-                                echo "<td>". $history[2] . "</td>";
-                                echo "<td>". $history[3] . "</td>";
+                                echo "<td>$". $history[2] . "</td>";
+                                echo "<td>$". $history[3] . "</td>";
                                 echo "<td>". $history[4] . "%</td>";
                                 echo "</tr>";
                             }

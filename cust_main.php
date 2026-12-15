@@ -41,7 +41,7 @@
         foreach($cart as $row) {
             echo "<h3>".$row[1]."</h3>";
             echo "ID: ".$row[0];
-            echo "<br>Price: ".$row[2];
+            echo "<br>Price: $".$row[2];
             echo "<br>Quantity: ".$row[3];
             $cart_total = $row[4];
 
@@ -78,21 +78,22 @@
         foreach($orders as $o) {
             foreach($o as $row) {
                 if (count($row) == 5){
-                    echo "<h3>Order ".$row[0]."<h3>Order Time: ".$row[1]."<br>Status: ".$row[2]."<br>Total Cost: ".$row[3]."<br>Contents:";
+                    echo "<h3>Order ".$row[0]."</h3>Order Time: ".$row[1]."<br>Status: ".$row[2]."<br>Total Cost: $".$row[3]."<br>Contents:";
 ?>
         <table>
             <tr>
                 <th>Product ID</th>
                 <th>Product Name</th>
-                <th>Price Per at Order Time</th>
+                <th>Price Per Unit at Order Time</th>
                 <th>Quantity</th>
             <tr>
 <?php
                 } else {
                     echo "<tr>";
-                    foreach($row as $item) {
-                        echo "<td>".$item."</td>";
-                    }
+                        echo "<td>".$row[0]."</td>";
+                        echo "<td>".$row[1]."</td>";
+                        echo "<td>$".$row[2]."</td>";
+                        echo "<td>".$row[3]."</td>";
                     echo "</tr>";
                 }
             }
@@ -139,7 +140,7 @@
                 echo "<h3>".$row[1]."</h3>";
                 echo "ID: ".$row[0];
                 echo "<br>Category: ".$row[4];
-                echo "<br>Price: ".$row[2];
+                echo "<br>Price: $".$row[2];
                 echo "<br>Description: ".$row[3];
                 echo "<br>Stock: ".$row[7];
                 echo "<br>".$row[5];
