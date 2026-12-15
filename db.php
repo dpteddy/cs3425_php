@@ -387,7 +387,7 @@ function changeStock($product_id, $new_stock, $emp_id) {
         $history->bindParam(":product", $product_id);
         $history->bindParam(":old_stock", $old_stock);
         $history->bindParam(":old_price", $old_price);
-        $history->bindParam(":stock", $stock);
+        $history->bindParam(":stock", $new_stock);
         $history->bindParam(":emp", $emp_id);
         $history->execute();
 
@@ -395,10 +395,25 @@ function changeStock($product_id, $new_stock, $emp_id) {
         echo "Error changing stock: ".$e->getMessage();
     }
 }
+
+function getEmpID($uname) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("select emp_id from Employee where username = :uname;");
+        $statement->bindParam(":uname", $uname);
+        $statement->execute();
+        return $statement->fetch()[0];
+    } catch (PDOException $e) {
+        echo "Error when getting employee id";
+        die();
+    }
+}
+
+
 function getStockHistory($product_id) {
     try {
         $dbh = connectDB();
-        $statement = $dbh->prepare("select `timestamp`, `action`, old_stock, new_stock, (new_stock - old_stock) as stock_change, order_id from ProductLog 
+        $statement = $dbh->prepare("select timestamp, action, old_stock, new_stock, (new_stock - old_stock) as stock_change, order_id, cust_id, emp_id from ProductLog 
                                     where product_id = :product and old_stock <> new_stock and old_stock is not null and new_stock is not null;");
         $statement->bindParam(":product", $product_id);
         $statement->execute();

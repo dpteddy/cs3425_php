@@ -130,6 +130,8 @@
                                 <th>New Stock</th>
                                 <th>Change</th>
                                 <th>Order</th>
+                                <th>Customer ID</th>
+                                <th>Employee ID</th>
                             </tr>
                         <?php
                             foreach ($stock_history as $history) {
@@ -139,7 +141,29 @@
                                 echo "<td>" . $history[2] . "</td>";
                                 echo "<td>" . $history[3] . "</td>";
                                 echo "<td>" . $history[4] . "</td>";
-                                echo "<td>" . $history[5] . "</td>";
+                                echo "<td>";
+                                if (is_null($history[5])) {
+                                    echo "N/A";
+                                } else {
+                                    echo $history[5];
+                                }
+                                echo "</td>";
+
+                                 echo "<td>";
+                                if (is_null($history[6])) {
+                                    echo "N/A";
+                                } else {
+                                    echo $history[6];
+                                }
+                                echo "</td>";
+
+                                 echo "<td>";
+                                if (is_null($history[7])) {
+                                    echo "N/A";
+                                } else {
+                                    echo $history[7];
+                                }
+                                echo "</td>";
                                 echo "</tr>";
                             }
                             echo "</table>";
