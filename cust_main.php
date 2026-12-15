@@ -150,6 +150,7 @@
 ?>
         <form method="post" action="cust_main.php">
             <input type="hidden" name="product_id" value="<?php echo htmlspecialchars($row[0]); ?>">
+            <input type="number" name="quantity" min="1" max="<?php echo htmlspecialchars($row[7]); ?>" value="1">
             <input type="submit" name="add_to_cart" value="Add to Cart">
             <input type="hidden" name="category_selected" value="<?php echo htmlspecialchars($_POST["category_selected"]);?>">
         </form>
@@ -158,7 +159,7 @@
 
                 if (isset($_POST["product_id"])) {
                     if ($_POST["product_id"] == $row[0]) {
-                        addToCart($_SESSION["username"], $_POST["product_id"]);
+                        addToCart($_SESSION["username"], $_POST["product_id"], $_POST["quantity"]);
                         echo "Added to cart";
                     }
                 }

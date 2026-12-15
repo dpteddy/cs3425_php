@@ -124,7 +124,7 @@ function getProductList($category) {
     }
 }
 
-function addToCart($uname, $product_id) {
+function addToCart($uname, $product_id, $quantity) {
     try {
         $dbh = connectDB();
 
@@ -160,14 +160,16 @@ function addToCart($uname, $product_id) {
 
         // if it is not in the cart, add it with quantity 1, and if it is in the cart, add 1 to the existing quantity
         if (!$statement->fetch()) {
-            $statement = $dbh->prepare("insert into Contain values(:cart, :product, 1, 0)");
+            $statement = $dbh->prepare("insert into Contain values(:cart, :product, :quantity, 0)");
             $statement->bindParam(":product", $product_id);
             $statement->bindParam(":cart", $order);
+            $statement->bindParam(":quantity", $quantity);
             $statement->execute();
         } else {
-            $statement = $dbh->prepare("update Contain set quantity = quantity + 1 where product_id = :product and order_id = :cart;");
+            $statement = $dbh->prepare("update Contain set quantity = quantity + :quantity where product_id = :product and order_id = :cart;");
             $statement->bindParam(":product", $product_id);
             $statement->bindParam(":cart", $order);
+            $statement->bindParam(":quantity", $quantity);
             $statement->execute();
         }
 
