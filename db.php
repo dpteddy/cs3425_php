@@ -334,18 +334,29 @@ function checkout($uname) {
     }
 }
 
-/* Below functions are in progress
+// Below functions are in progress
 function changePrice($product_id, $new_price, $emp_id) {
     try {
+
         $dbh = connectDB();
+
+        $statement = $dbh->prepare("select price, actual_quantity from Product where product_id = :product;");
+        $statement->bindParam(":product", $product_id);
+        $statement->execute();
+        $row = $statement->fetch(PDO::FETCH_NUM);
+        $old_price = $row[0];
+        $old_stock = $row[1];
+
         $statement = $dbh->prepare("update Product set price = :new_price where product_id = :product;");
         $statement->bindParam(":new_price", $new_price);
         $statement->bindParam(":product", $product_id);
         $statement->execute();
 
         //add to product history
-        $history = $dbh->prepare("insert into ProductLog values (:product, :price, null, :emp);");
+        $history = $dbh->prepare("call log_product_update(:product, \"UPDATE\", :old_stock, null, :old_price, :price, null, :emp);");
         $history->bindParam(":product", $product_id);
+        $history->bindParam(":old_stock", $old_stock);
+        $history->bindParam(":old_price", $old_price);
         $history->bindParam(":price", $new_price);
         $history->bindParam(":emp", $emp_id);
         $history->execute();
@@ -372,5 +383,5 @@ function getProductHistory($product_id) {
         echo "Error fetching product history";
     }
 }
-*/
+
 ?>
