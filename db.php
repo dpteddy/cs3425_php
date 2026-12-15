@@ -334,8 +334,7 @@ function checkout($uname) {
     }
 }
 
-/* Below functions are in progress
-function changePrice($product_id, $new_price, $emp_id) {
+function changePrice($product_id, $current_price, $new_price, $emp_id) {
     try {
         $dbh = connectDB();
         $statement = $dbh->prepare("update Product set price = :new_price where product_id = :product;");
@@ -354,11 +353,29 @@ function changePrice($product_id, $new_price, $emp_id) {
         echo "Error changing price";
     }
 }
+function changeStock($product_id, $current_stock, $new_stock, $emp_id) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("update Product set suggested_stock = :new_stock where product_id = :product;");
+        $statement->bindParam(":new_stock", $new_stock);
+        $statement->bindParam(":product", $product_id);
+        $statement->execute();
 
+        //add to product history
+        $history = $dbh->prepare("insert into ProductLog values (:product, null, :stock, :emp);");
+        $history->bindParam(":product", $product_id);
+        $history->bindParam(":stock", $new_stock);
+        $history->bindParam(":emp", $emp_id);
+        $history->execute();
+
+    } catch (PDOException $e) {
+        echo "Error changing stock";
+    }
+}
 function getProductHistory($product_id) {
     try {
         $dbh = connectDB();
-        $statement = $dbh->prepare("select price, stock, date, emp_id from ProductLog where product_id = :product order by date desc;");
+        $statement = $dbh->prepare("select `timestamp`, old_stock, new_stock, old_price, new_price from ProductLog where product_id = :product order by date desc;");
         $statement->bindParam(":product", $product_id);
         $statement->execute();
         $history_array = [];
@@ -372,5 +389,5 @@ function getProductHistory($product_id) {
         echo "Error fetching product history";
     }
 }
-*/
+
 ?>
