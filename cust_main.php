@@ -70,6 +70,32 @@
 <?php
         }
     }
+    if (isset($_POST["view_orders"])) {
+        $orders = getOrders($_SESSION["username"]);
+        foreach($orders as $o) {
+            foreach($o as $row) {
+                if (count($row) == 5){
+                    echo "<h3>Order ".$row[0]."<h3>Order Time: ".$row[1]."<br>Status: ".$row[2]."<br>Total Cost: ".$row[3]."<br>Contents:";
+?>
+        <table>
+            <tr>
+                <th>Product ID</th>
+                <th>Product Name</th>
+                <th>Price Per at Order Time</th>
+                <th>Quantity</th>
+            <tr>
+<?php
+                } else {
+                    echo "<tr>";
+                    foreach($row as $item) {
+                        echo "<td>".$item."</td>";
+                    }
+                    echo "</tr>";
+                }
+            }
+            echo "</table><br>";
+        }
+    }
 ?>
 <html>
 <head>
@@ -78,6 +104,7 @@
 <body>
     <form method="post" action="cust_main.php">
         <input type="submit" name="view_cart" value="View Cart">
+        <input type="submit" name="view_orders" value="View Orders">
         <br>
 <?php
     if (isset($_POST["change_password"])) {

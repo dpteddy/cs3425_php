@@ -433,4 +433,44 @@ function getPriceHistory($product_id) {
         return null;
     }
 }
+
+function getOrders($uname) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("select order_id, timestamp, status, total_cost, product_id, name, price_at_order_time, quantity from Product natural join Contain natural join (select * from Customer, Orders where cus_id = cust_id) co where username = :uname and status != \"In-Cart\"");
+        $statement->bindParam(":uname", $uname);
+        $statement->execute();
+
+        $ordercontents = [];
+        $current_index = -1;
+        $row = $statement->fetch(PDO::FETCH_NUM);
+        while ($row) {
+            if (containsID($ordercontents, $row[0])) {
+                $ordercontents[$current_index][] = array($row[4], $row[5], $row[6], $row[7]);
+                $row = $statement->fetch(PDO::FETCH_NUM);
+            } else {
+                $current_index++;
+                $ordercontents[$current_index] = [];
+                $ordercontents[$current_index][] = array($row[0], $row[1], $row[2], $row[3], "headerflag");
+            }
+            
+        }
+        return $ordercontents;
+
+    } catch (PDOException $e) {
+        echo "Error when fetching orders";
+        die();
+    }
+}
+
+// helper method for above
+function containsID($array2d, $id) {
+    $found = false;
+    foreach($array2d as $order) {
+        if ($order[0][0] == $id) {
+            $found = true;
+        }
+    }
+    return $found;
+}
 ?>

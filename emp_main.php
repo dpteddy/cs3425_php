@@ -91,7 +91,7 @@
                     if ($_POST["product_id"] == $row[0]) {
                         $price_history = getPriceHistory($_POST["product_id"]);
                         echo "<h3>Price History</h3>";
-                        if (!is_null($price_history)) {
+                        if (count($price_history) > 0) {
                         ?> 
                         <table>
                             <tr>
@@ -120,7 +120,7 @@
                     if ($_POST["product_id"] == $row[0]) {
                         $stock_history = getStockHistory($_POST["product_id"]);
                         echo "<h3>Stock History</h3>";
-                        if (!is_null($stock_history)) {
+                        if (count($stock_history) > 0) {
                         ?>  
                         <table>
                             <tr>
