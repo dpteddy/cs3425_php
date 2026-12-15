@@ -41,7 +41,7 @@
                 echo "<br>Description: ".$row[3];
                 echo "<br>Stock: ".$row[7];
                 if ($row[7] == 0) {
-                    echo "Out of Stock!";
+                    echo " Out of Stock!";
                 } else {
 ?>
         <form method="post" action="emp_main.php">
@@ -61,12 +61,12 @@
                         <form method="post" action="emp_main.php">
                             <input type="hidden" name="product_id" value=<?php echo $row[0]; ?>>
                             <input type="hidden" name="category_selected" value=<?php echo $_POST["category_selected"];?>>
+                            <input type="hidden" name="current_price" value=<?php echo $row[2]; ?>>
                             <br>New Price: <input type="text" name="new_price"><br>
                             <input type="submit" name="update_product" value="Update Price">
                         </form>
                         <?php
-                        // Add logic to handle the price update in the backend
-                       //updateProductPrice($_POST["product_id"], $_POST["new_price"]);
+                       changePrice($_POST["product_id"], $_POST["current_price"], $_POST["new_price"], $_SESSION["emp_id"]);
                         echo "<h3>Updated Product Price</h3>";
                     }
                 } else if (isset($_POST["product_id"]) && isset($_POST["change_stock"])) {
@@ -79,8 +79,7 @@
                             <input type="submit" name="update_product" value="Update Stock">
                         </form>
                         <?php
-                        // Add logic to handle the stock update in the backend
-                        //updateProductStock($_POST["product_id"], $_POST["new_stock"]);
+                        changeStock($_POST["product_id"], $_POST["current_stock"], $_POST["new_stock"], $_SESSION["emp_id"]);
                         echo "<h3>Updated Product Stock</h3>";
                     }
                 } else if (isset($_POST["product_id"]) && isset($_POST["view_history"])) {
