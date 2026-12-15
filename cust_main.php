@@ -121,6 +121,8 @@
         <input type="submit" name="change_password" value="Change Password">
         <br>
         <br>
+        <h2>Browse Product by Category:</h2>
+        <br>
         <input type="submit" name="category_selected" value="Pokemon">
         <input type="submit" name="category_selected" value="Magic">
         <input type="submit" name="category_selected" value="Disney Lorcana">
@@ -140,8 +142,9 @@
                 echo "<br>Price: ".$row[2];
                 echo "<br>Description: ".$row[3];
                 echo "<br>Stock: ".$row[7];
+                echo "<br>".$row[5];
                 if ($row[7] == 0) {
-                    echo "Out of Stock!";
+                    echo "<br>Out of Stock!";
                 } else {
 ?>
         <form method="post" action="cust_main.php">

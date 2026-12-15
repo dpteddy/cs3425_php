@@ -39,6 +39,33 @@
 
         <br>
         Don't have an Account? <input type="submit" name="register" value="Register">
+        <h2>Browse Product by Category:</h2>
+        <br>
+        <input type="submit" name="category_selected" value="Pokemon">
+        <input type="submit" name="category_selected" value="Magic">
+        <input type="submit" name="category_selected" value="Disney Lorcana">
+        <input type="submit" name="category_selected" value="Yu-Gi-Oh!">
+        <br>Login required to purchase items.<br>
     </form>
+
+    <?php
+    if (isset($_POST["category_selected"])) {
+        $products = getProductList($_POST["category_selected"]);
+        echo "<h2>".$_POST["category_selected"]." Products</h2>";
+        if (!is_null($products)) {
+            foreach ($products as $row) {
+                echo "<h3>".$row[1]."</h3>";
+                echo "ID: ".$row[0];
+                echo "<br>Category: ".$row[4];
+                echo "<br>Price: ".$row[2];
+                echo "<br>Description: ".$row[3];
+                echo "<br>".$row[5];
+                if ($row[7] == 0) {
+                    echo "<br>Out of Stock!";
+                }
+            }
+        }
+    }
+    ?>
 </body>
 </html>
