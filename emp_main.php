@@ -96,9 +96,10 @@
                         <table>
                             <tr>
                                 <th>Timestamp</th>
+                                <th>Action</th>
                                 <th>Old Price</th>
                                 <th>New Price</th>
-                                <th>Percent Change</th>
+                                <th>Change</th>
                             </tr>
                         <?php
                             foreach ($price_history as $history) {
@@ -106,7 +107,8 @@
                                 echo "<td>". $history[0] . "</td>";
                                 echo "<td>". $history[1] . "</td>";
                                 echo "<td>". $history[2] . "</td>";
-                                echo "<td>". $history[3] . "%</td>";
+                                echo "<td>". $history[3] . "</td>";
+                                echo "<td>". $history[4] . "%</td>";
                                 echo "</tr>";
                             }
                             echo "</table>";
@@ -123,8 +125,11 @@
                         <table>
                             <tr>
                                 <th>Timestamp</th>
+                                <th>Action</th>
                                 <th>Old Stock</th>
                                 <th>New Stock</th>
+                                <th>Change</th>
+                                <th>Order</th>
                             </tr>
                         <?php
                             foreach ($stock_history as $history) {
@@ -132,6 +137,9 @@
                                 echo "<td>" . $history[0] . "</td>";
                                 echo "<td>" . $history[1]. "</td>";
                                 echo "<td>" . $history[2] . "</td>";
+                                echo "<td>" . $history[3] . "</td>";
+                                echo "<td>" . $history[4] . "</td>";
+                                echo "<td>" . $history[5] . "</td>";
                                 echo "</tr>";
                             }
                             echo "</table>";

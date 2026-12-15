@@ -398,7 +398,8 @@ function changeStock($product_id, $new_stock, $emp_id) {
 function getStockHistory($product_id) {
     try {
         $dbh = connectDB();
-        $statement = $dbh->prepare("select `timestamp`, old_stock, new_stock from ProductLog where product_id = :product and old_stock <> new_stock and old_stock is not null and new_stock is not null;");
+        $statement = $dbh->prepare("select `timestamp`, `action`, old_stock, new_stock, (new_stock - old_stock) as stock_change, order_id from ProductLog 
+                                    where product_id = :product and old_stock <> new_stock and old_stock is not null and new_stock is not null;");
         $statement->bindParam(":product", $product_id);
         $statement->execute();
         $history_array = [];
@@ -416,7 +417,8 @@ function getStockHistory($product_id) {
 function getPriceHistory($product_id) {
     try {
         $dbh = connectDB();
-        $statement = $dbh->prepare("select `timestamp`, old_price, new_price, round((((new_price / old_price) - 1) * 100), 2) as price_change from ProductLog where product_id = :product and old_price <> new_price and old_price is not null and new_price is not null;");
+        $statement = $dbh->prepare("select `timestamp`, `action`, old_price, new_price, round((((new_price / old_price) - 1) * 100), 2) as price_change from ProductLog 
+                        where product_id = :product and old_price <> new_price and old_price is not null and new_price is not null;");
         $statement->bindParam(":product", $product_id);
         $statement->execute();
         $history_array = [];
