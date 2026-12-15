@@ -395,29 +395,40 @@ function changeStock($product_id, $new_stock, $emp_id) {
         echo "Error changing stock: ".$e->getMessage();
     }
 }
-function getProductHistory($product_id) {
+function getStockHistory($product_id) {
     try {
         $dbh = connectDB();
-        $statement = $dbh->prepare("select * from ProductLog where product_id = :product order by timestamp desc;");
+        $statement = $dbh->prepare("select `timestamp`, old_stock, new_stock from ProductLog where product_id = :product and old_stock <> new_stock and old_stock is not null and new_stock is not null;");
         $statement->bindParam(":product", $product_id);
         $statement->execute();
         $history_array = [];
-        $row = $statement->fetch();
+        $row = $statement->fetch(PDO::FETCH_NUM);
         while ($row) {
             $history_array[] = $row;
-            $row = $statement->fetch();
+            $row = $statement->fetch(PDO::FETCH_NUM);
         }
         return $history_array;
     } catch (PDOException $e) {
-        echo "Error fetching product history".$e->getMessage();
+        echo "Error fetching stock history";
+        return null;
     }
 }
-
-function getEmpId($uname) {
-    $dbh = connectDB();
-    $statement = $dbh->prepare("select emp_id from Employee where username = :uname;");
-    $statement->bindParam(":uname", $uname);
-    $statement->execute();
-    return $statement->fetch()[0];
+function getPriceHistory($product_id) {
+    try {
+        $dbh = connectDB();
+        $statement = $dbh->prepare("select `timestamp`, old_price, new_price, round((((new_price / old_price) - 1) * 100), 2) as price_change from ProductLog where product_id = :product and old_price <> new_price and old_price is not null and new_price is not null;");
+        $statement->bindParam(":product", $product_id);
+        $statement->execute();
+        $history_array = [];
+        $row = $statement->fetch(PDO::FETCH_NUM);
+        while ($row) {
+            $history_array[] = $row;
+            $row = $statement->fetch(PDO::FETCH_NUM);
+        }
+        return $history_array;
+    } catch (PDOException $e) {
+        echo "Error fetching price history";
+        return null;
+    }
 }
 ?>
